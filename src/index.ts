@@ -615,12 +615,11 @@ export class ShadowMind extends TypertRemoteService {
       })
       activation = await this.ctx.subagents.startActivation({ provider: 'spawn', label: `Shadow ${mode}: ${definition.name}`, delivery: 'caller', signal,
         childId,
-        request: { parent: agent, cwd, ...(mode === 'review' ? { agentPreset: 'shadow-mind-review' } : { agentPreset: await this.ensureWorkerPreset(agent) }),
-          maxDepth: 1, prompt: [{ type: 'text', text: reviewPrompt(definition, trajectory, mode) }], ...(mode === 'review' ? { outputSchema: resultSchema(config.maxReportChars, mode) } : {}),
-          // Clear inherited effort; the child selects a supported Shadow level in agent/created.
-          agentOptions: { ...(definition.route ?? config.defaultShadowModel ? parseRoute(definition.route ? `${definition.route.provider}/${definition.route.model}` : config.defaultShadowModel!) : {}),
-            maxTokens: config.maxOutputTokens, reasoningEffort: undefined },
-        },
+        parent: agent, cwd, ...(mode === 'review' ? { agentPreset: 'shadow-mind-review' } : { agentPreset: await this.ensureWorkerPreset(agent) }),
+        maxDepth: 1, prompt: [{ type: 'text', text: reviewPrompt(definition, trajectory, mode) }], ...(mode === 'review' ? { outputSchema: resultSchema(config.maxReportChars, mode) } : {}),
+        // Clear inherited effort; the child selects a supported Shadow level in agent/created.
+        agentOptions: { ...(definition.route ?? config.defaultShadowModel ? parseRoute(definition.route ? `${definition.route.provider}/${definition.route.model}` : config.defaultShadowModel!) : {}),
+          maxTokens: config.maxOutputTokens, reasoningEffort: undefined },
       })
       const id = activation.childId
       owner.workerChildren.add(id)

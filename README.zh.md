@@ -9,7 +9,7 @@ kind: "package-bundle"
 
 ## Summary
 
-在主智能体工作期间及回合结束前，独立审查任务。用 Markdown 定义职责；可执行的问题会携带证据引用和子会话地址返回主智能体。职责可以授予明确的 worker 工具，普通审查仍保持只读。使用 `/shadow` 查看状态、暂停、恢复、管理定义或主动检查。组合包还通过 DSH 原生 UI 槽位提供插件设置卡片和按会话显示的活动状态。此包适配 DSH `0.2.2-rc.1`，会增加模型调用成本和完成延迟。
+在主智能体工作期间及回合结束前，独立审查任务。用 Markdown 定义职责；可执行的问题会携带证据引用和子会话地址返回主智能体。职责可以授予明确的 worker 工具，普通审查仍保持只读。使用 `/shadow` 查看状态、暂停、恢复、管理定义或主动检查。组合包还通过 DSH 原生 UI 槽位提供插件设置卡片和按会话显示的活动状态。此包适配 DSH `0.2.2-rc.5`，会增加模型调用成本和完成延迟。
 
 ## Table of Contents
 
@@ -25,7 +25,7 @@ kind: "package-bundle"
 <a id="use-this-package"></a>
 ## 使用此包
 
-使用 Node.js `^22.19.0 || >=24`、pnpm `11.7.0` 和精确版本 DSH `0.2.2-rc.1`。Profile 必须提供原生 Agent Preset、`spawn` 提供者、文件系统服务和已配置的模型。标准 Web profile 提供所需服务；自定义 headless profile 必须显式组合这些能力。
+使用 Node.js `^22.19.0 || >=24`、pnpm `11.7.0` 和精确版本 DSH `0.2.2-rc.5`。Profile 必须提供原生 Agent Preset、`spawn` 提供者、文件系统服务和已配置的模型。标准 Web profile 提供所需服务；自定义 headless profile 必须显式组合这些能力。
 
 ### 安装远程发布版
 
@@ -34,7 +34,7 @@ kind: "package-bundle"
 将固定 Git 提交安装到已有的 Web profile，然后重启 DSH。安装层会启用调度器、命令和审查 preset；职责文件需要单独添加。没有已启用的职责时，不会启动模型审查。
 
 ```sh
-dsh plugin --profile web add github:winterhuan/dsh-shadow-mind#v0.2.3
+dsh plugin --profile web add github:winterhuan/dsh-shadow-mind#v0.2.4
 ```
 
 ### 安装本地构建
