@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
-import { pluginRecordOf, Session } from '@deepseek-ai/dsh-session'
+import { checkSessionLog } from '@deepseek-ai/dsh-session'
+import { ArraySessionData } from '@deepseek-ai/dsh-session-data'
+import { pluginRecordOf, Session as StoredSession } from '@deepseek-ai/dsh-session-store'
 import { record, savedState } from '../src/records.ts'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -32,7 +34,7 @@ describe('native review lifecycle', () => {
   it('registers the original management tools on the root agent', async () => {
     const { agent, ctx } = await harness((_options, child) => child ? toolResponse('structured_output', { status: 'silent', content: '', refs: [] }) : textResponse('Done.'))
     await ctx.shadowMind.status(agent)
-    expect(ctx.tools.schemas(agent).map(tool => tool.name)).toEqual(expect.arrayContaining([
+    expect(ctx.tools.getAll(agent).map(tool => tool.name)).toEqual(expect.arrayContaining([
       'list_shadows', 'create_shadow', 'update_shadow', 'enable_shadow', 'disable_shadow', 'delete_shadow',
       'trigger_shadow', 'read_shadow_config', 'write_shadow_config',
     ]))
@@ -64,7 +66,10 @@ describe('native review lifecycle', () => {
     expect(adapter.requests).toHaveLength(3)
     expect(ctx.agents.list().map(item => item.id)).toEqual([agent.id])
     expect(savedState(agent.session).completionClaimed).toBe(true)
-    const restored = Session.create(agent.id, agent.session.snapshotEvents(), agent.session.header)
+    const restoredData = new ArraySessionData(checkSessionLog(
+      agent.id, agent.session.header, agent.session.snapshotEvents(), agent.session.inheritedEventCount, 'snapshot',
+    ))
+    const restored = StoredSession.fromData(restoredData, { mode: 'restore' })
     expect(savedState(restored)).toEqual(savedState(agent.session))
   })
 

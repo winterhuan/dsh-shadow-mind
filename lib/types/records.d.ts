@@ -1,5 +1,5 @@
 /** Session-resident scheduler state that never enters model context. */
-import { type Session } from '@deepseek-ai/dsh-session';
+import type { Session } from '@deepseek-ai/dsh-session';
 import type { MessageId } from '@deepseek-ai/dsh-llm';
 import type { Trigger } from './definitions.ts';
 export type RunStatus = 'running' | 'report' | 'silent' | 'not_relevant' | 'timeout' | 'cancelled' | 'failed' | 'skipped';

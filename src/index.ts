@@ -662,7 +662,7 @@ export class ShadowMind extends TypertRemoteService {
   private async resolveWorkerTools(agent: Agent, definition: Definition, extraTools: readonly string[] = []): Promise<string[]> {
     const presetId = this.ctx.agentPresets.composedPreset(agent.ctx)
     if (presetId === undefined) throw new Error('Worker mode requires an active parent Agent preset')
-    const available = new Set(this.ctx.tools.schemas(agent).map(item => item.name))
+    const available = new Set(this.ctx.tools.getAll(agent).map(item => item.name))
     const configured = extraTools.length > 0 ? extraTools : definition.tools
     const requested = configured.includes('*') ? [...available] : configured
     const missing = requested.filter(name => !available.has(name))

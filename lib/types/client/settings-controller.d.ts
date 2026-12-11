@@ -1,6 +1,6 @@
 /** Staged profile configuration edits for the Shadow Mind settings card. */
 import type { SnapshotStore } from '@deepseek-ai/dsh-client-store';
-import { type SettingsFieldState, type SettingsFormActions, type SettingsFormScope, type SettingsFormShell } from '@deepseek-ai/dsh-client-ui-primitives';
+import { type SettingsFieldState, type SettingsFormActions, type SettingsFormScope, type SettingsFormShell } from '@deepseek-ai/dsh-client-ui-primitives/client';
 /** Host entry id owning Shadow Mind's live profile values. */
 export declare const SHADOW_SETTINGS_NS = "shadow-mind-runtime";
 export interface ShadowSettings {

@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-Review a task independently while the main agent works and before its turn ends. Define each responsibility in Markdown; actionable findings return to the main agent with evidence references and a child-session address. Responsibilities may grant explicit worker tools, while reviews remain read-only. Use `/shadow` to inspect, pause, resume, manage definitions, or request a review. The bundle also contributes a native plugin settings card and session-scoped activity surfaces through DSH UI slots. This bundle targets DSH `0.2.2-rc.5` and adds model cost and completion latency.
+Review a task independently while the main agent works and before its turn ends. Define each responsibility in Markdown; actionable findings return to the main agent with evidence references and a child-session address. Responsibilities may grant explicit worker tools, while reviews remain read-only. Use `/shadow` to inspect, pause, resume, manage definitions, or request a review. The bundle also contributes a native plugin settings card and session-scoped activity surfaces through DSH UI slots. Source builds target DSH `0.2.3-alpha.4`; the pinned `v0.2.4` release remains for DSH `0.2.2-rc.5`. Each activated review adds model cost and completion latency.
 
 ## Table of Contents
 
@@ -25,7 +25,7 @@ Review a task independently while the main agent works and before its turn ends.
 <a id="use-this-package"></a>
 ## Use this package
 
-Use Node.js `^22.19.0 || >=24`, pnpm `11.7.0`, and exactly DSH `0.2.2-rc.5`. The profile must supply native Agent Presets, the `spawn` provider, filesystem services, and a configured model. The standard Web profile provides the required services; a custom headless profile must compose them explicitly.
+Use Node.js `^22.19.0 || >=24`, pnpm `11.7.0`, and exactly DSH `0.2.3-alpha.4` for source builds. The pinned `v0.2.4` release remains compatible with DSH `0.2.2-rc.5`. The profile must supply native Agent Presets, the `spawn` provider, filesystem services, and a configured model. The standard Web profile provides the required services; a custom headless profile must compose them explicitly.
 
 ### Install the remote release
 
@@ -39,7 +39,7 @@ dsh plugin --profile web add github:winterhuan/dsh-shadow-mind#v0.2.4
 
 ### Install a local build
 
-Run these commands from this package directory. Keep the same shell so the temporary `DSH_HOME` remains selected; this profile has separate sessions and configuration.
+Build this source against DSH `0.2.3-alpha.4`. Run these commands from this package directory. Keep the same shell so the temporary `DSH_HOME` remains selected; this profile has separate sessions and configuration.
 
 ```sh
 pnpm install --frozen-lockfile

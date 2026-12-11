@@ -8,5 +8,5 @@ export interface ShadowStatusInjected {
     controller: ShadowSnapshotController;
 }
 export type ShadowStatusChipProps = PropsRuntime<'conversation.input.left'> & PropsLocale<'settings.shadowMind'> & InjectFace<ShadowStatusInjected>;
-export declare function ShadowStatusChip(props: ShadowStatusChipProps): import("react/jsx-runtime").JSX.Element | null;
+export declare function ShadowStatusChip(props: ShadowStatusChipProps): import("react").JSX.Element | null;
 //# sourceMappingURL=StatusChip.d.ts.map

@@ -1,5 +1,5 @@
 /** English and Simplified Chinese copy for the Shadow Mind Client. */
-import type { SettingsFormLabels } from '@deepseek-ai/dsh-client-ui-primitives'
+import type { SettingsFormLabels } from '@deepseek-ai/dsh-client-ui-primitives/client'
 
 export type ShadowLocaleKey =
   | 'title' | 'description' | 'active' | 'paused' | 'unavailable' | 'connectionError'

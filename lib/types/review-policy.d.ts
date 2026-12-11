@@ -4,7 +4,7 @@ import type { Agent } from '@deepseek-ai/dsh-agent';
 import type { WorkerReport } from './reports.ts';
 export declare const name = "shadow-mind-review-policy";
 export declare const inject: string[];
-/** Install the preset-wide read-only executor and conservative context guard. */
+/** Install the preset-scoped read-only registry and conservative context guard. */
 export declare function apply(ctx: Context): void;
 /** Capability and evidence limits applied to one Shadow child session. */
 export interface AgentPolicy {

@@ -1,6 +1,6 @@
 /** Session-scoped Shadow activity summary beneath the composer. */
 import { useEffect } from 'react'
-import { Tag } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Tag } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale, PropsRuntime, InjectFace } from '@deepseek-ai/dsh-client-ui-slots'
 import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type { ShadowSnapshotController, ShadowSnapshotState } from './snapshot-controller.ts'

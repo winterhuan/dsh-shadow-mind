@@ -1,7 +1,7 @@
 /** Apply one activation's capability mask and approval-aware write policy. */
 import type { Context } from '@deepseek-ai/cordis'
-import { defineTool, type ToolDefinition, type ToolRestriction } from '@deepseek-ai/dsh-tools'
-import { NativeToolExecutor } from '@deepseek-ai/dsh-tool-executor-native'
+import { defineTool, projectToolSchema, type ToolDefinition, type ToolRestriction } from '@deepseek-ai/dsh-tools'
+import { NativeToolRegistry } from '@deepseek-ai/dsh-tools/pipeline'
 import type { PromptPresentation } from '@deepseek-ai/dsh-system-prompt'
 import type {} from '@deepseek-ai/dsh-agent'
 import type {} from '@deepseek-ai/dsh-llm'
@@ -16,14 +16,21 @@ export const inject = ['tools', 'systemPrompt', 'llm']
 
 const readOnly = new Set(['read', 'grep', 'glob', 'structured_output'])
 
-/** Install the preset-wide read-only executor and conservative context guard. */
+/** Native root that exposes only the capabilities available to Shadow reviews. */
+class ShadowReviewToolRegistry extends NativeToolRegistry {
+  override get(name: string, scope?: Parameters<NativeToolRegistry['get']>[1]) {
+    return readOnly.has(name) ? super.get(name, scope) : undefined
+  }
+
+  override getAll(scope?: Parameters<NativeToolRegistry['getAll']>[0]) {
+    return super.getAll(scope).filter(tool => readOnly.has(tool.name))
+  }
+}
+
+/** Install the preset-scoped read-only registry and conservative context guard. */
 export function apply(ctx: Context): void {
-  const native = new NativeToolExecutor(ctx)
+  ctx.tools.setRoot(new ShadowReviewToolRegistry())
   const presentations = new WeakMap<object, PromptPresentation>()
-  ctx.tools.setExecutor({
-    describe(tools) { return native.describe(tools.filter(tool => readOnly.has(tool.name))) },
-    execute(input) { return native.execute(input) },
-  })
   ctx.on('system-prompt/assemble', async (_assembly, context, next) => {
     const result = await next()
     if (context.scope !== undefined) presentations.set(context.scope, result)
@@ -32,11 +39,11 @@ export function apply(ctx: Context): void {
   ctx.on('agent/pre-step', async (input, next) => {
     const decision = await next()
     if (decision.kind === 'reject') return decision
-    const tools = ctx.tools.schemas(input.agent).filter(tool => readOnly.has(tool.name))
+    const tools = ctx.tools.getAll(input.agent).map(tool => projectToolSchema(tool, true))
     const model = await ctx.llm.resolveModelInfo(input.modelSelection.provider, input.modelSelection.model, input.signal)
     const requestBytes = Buffer.byteLength(JSON.stringify({ history: input.agent.session.deriveMessages(), messages: decision.messages, presentation: presentations.get(input.agent), tools }), 'utf8')
     if (model.context !== undefined && requestBytes + (input.agent.options.maxTokens ?? 4096) + 1024 > model.context.contextWindow) {
-      throw new Error('Shadow request exceeds the conservative context budget; reduce maxTrajectoryChars or choose a larger-context model.')
+      return { kind: 'reject' }
     }
     return decision
   })

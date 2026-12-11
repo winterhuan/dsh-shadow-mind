@@ -3,7 +3,7 @@ import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
 import {
   SettingsFormModel, settingsNumberField, settingsTextField,
   type SettingsFieldState, type SettingsFormActions, type SettingsFormScope, type SettingsFormShell,
-} from '@deepseek-ai/dsh-client-ui-primitives'
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 
 /** Host entry id owning Shadow Mind's live profile values. */
 export const SHADOW_SETTINGS_NS = 'shadow-mind-runtime'

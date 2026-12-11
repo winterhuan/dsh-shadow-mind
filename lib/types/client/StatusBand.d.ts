@@ -8,5 +8,5 @@ export interface ShadowBandInjected {
     controller: ShadowSnapshotController;
 }
 export type ShadowStatusBandProps = PropsRuntime<'conversation.composer.dock'> & PropsLocale<'settings.shadowMind'> & InjectFace<ShadowBandInjected>;
-export declare function ShadowStatusBand(props: ShadowStatusBandProps): import("react/jsx-runtime").JSX.Element | null;
+export declare function ShadowStatusBand(props: ShadowStatusBandProps): import("react").JSX.Element | null;
 //# sourceMappingURL=StatusBand.d.ts.map

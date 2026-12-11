@@ -1,5 +1,5 @@
 /** Settings page for the profile fields Shadow Mind exposes to users. */
-import { SettingsForm, SettingsValueField } from '@deepseek-ai/dsh-client-ui-primitives'
+import { SettingsForm, SettingsValueField } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
 import type { ShadowSettingsFace, ShadowSettingsState } from './settings-controller.ts'
 import { formLabels, type ShadowLocaleKey } from './locales.ts'

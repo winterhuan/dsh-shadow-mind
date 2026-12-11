@@ -1,18 +1,26 @@
 import { expect, it } from 'vitest'
-import { Session, SessionId } from '@deepseek-ai/dsh-session'
+import { buildSessionHeader, checkSessionLog, SessionId } from '@deepseek-ai/dsh-session'
+import { ArraySessionData } from '@deepseek-ai/dsh-session-data'
+import { Session as StoredSession } from '@deepseek-ai/dsh-session-store'
 import { createAssistantMessage, createUserMessage, ToolCallId } from '@deepseek-ai/dsh-llm'
 import { Config } from '../src/config.ts'
 import { captureTrajectory } from '../src/trajectory.ts'
 
+function session(rawId: string) {
+  const id = SessionId(rawId)
+  const log = checkSessionLog(id, buildSessionHeader(id), undefined, undefined, 'snapshot')
+  return StoredSession.fromData(new ArraySessionData(log), { mode: 'create' })
+}
+
 it('respects a partial context replacement and preserves unrelated visible constraints', () => {
-  const session = Session.create(SessionId('trajectory'))
-  const append = (text: string) => session.append('user/message', createUserMessage({ source: { kind: 'user' }, content: [{ type: 'text', text }] }), { surfaceOp: 'append' })
+  const current = session('trajectory')
+  const append = (text: string) => current.append('user/message', createUserMessage({ source: { kind: 'user' }, content: [{ type: 'text', text }] }), { surfaceOp: 'append' })
   append('Keep the public API stable.')
   const removed = append('Old detailed discussion no longer present in model context.')
   append('Latest task.')
-  session.append('user/message', createUserMessage({ source: { kind: 'user' }, content: [{ type: 'text', text: 'Compacted summary.' }] }),
+  current.append('user/message', createUserMessage({ source: { kind: 'user' }, content: [{ type: 'text', text: 'Compacted summary.' }] }),
     { surfaceOp: { op: 'replace', startSeq: removed.seq, endSeq: removed.seq }, sourceEventSeqs: [removed.seq] })
-  const trajectory = captureTrajectory(session, Config({ definitionsDirectory: '/unused' }))
+  const trajectory = captureTrajectory(current, Config({ definitionsDirectory: '/unused' }))
   expect(trajectory.text).toContain('Keep the public API stable.')
   expect(trajectory.text).toContain('Compacted summary.')
   expect(trajectory.text).not.toContain('Old detailed discussion')
@@ -20,9 +28,9 @@ it('respects a partial context replacement and preserves unrelated visible const
 })
 
 it('bounds oversized text and marks omissions', () => {
-  const session = Session.create(SessionId('bounded'))
-  for (let index = 0; index < 20; index++) session.append('user/message', createUserMessage({ source: { kind: 'user' }, content: [{ type: 'text', text: `Message ${index}: ${'x'.repeat(4000)}` }] }), { surfaceOp: 'append' })
-  const trajectory = captureTrajectory(session, Config({ definitionsDirectory: '/unused', maxTrajectoryChars: 1024, maxEntryChars: 256 }))
+  const current = session('bounded')
+  for (let index = 0; index < 20; index++) current.append('user/message', createUserMessage({ source: { kind: 'user' }, content: [{ type: 'text', text: `Message ${index}: ${'x'.repeat(4000)}` }] }), { surfaceOp: 'append' })
+  const trajectory = captureTrajectory(current, Config({ definitionsDirectory: '/unused', maxTrajectoryChars: 1024, maxEntryChars: 256 }))
   expect(trajectory.text.length).toBeLessThanOrEqual(1024)
   expect(trajectory.text).toContain('[truncated]')
   expect(trajectory.omitted).toBeGreaterThan(0)
@@ -30,8 +38,8 @@ it('bounds oversized text and marks omissions', () => {
 })
 
 it('redacts tool argument values before passing the trajectory to a Shadow', () => {
-  const session = Session.create(SessionId('redacted-trajectory'))
-  session.append('assistant/message', {
+  const current = session('redacted-trajectory')
+  current.append('assistant/message', {
     turn: 1,
     step: 1,
     message: createAssistantMessage({ source: { provider: 'fixture', model: 'fixture' }, content: [
@@ -39,7 +47,7 @@ it('redacts tool argument values before passing the trajectory to a Shadow', () 
     ] }),
     stream: [],
   }, { surfaceOp: 'append' })
-  const trajectory = captureTrajectory(session, Config({ definitionsDirectory: '/unused' }))
+  const trajectory = captureTrajectory(current, Config({ definitionsDirectory: '/unused' }))
   expect(trajectory.text).toContain('token: [redacted]')
   expect(trajectory.text).toContain('query: [redacted]')
   expect(trajectory.text).not.toContain('secret-value')

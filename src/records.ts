@@ -1,5 +1,6 @@
 /** Session-resident scheduler state that never enters model context. */
-import { appendPluginRecord, pluginRecordOf, type Session } from '@deepseek-ai/dsh-session'
+import type { Session } from '@deepseek-ai/dsh-session'
+import { appendPluginRecord, pluginRecordOf } from '@deepseek-ai/dsh-session-store'
 import type { MessageId } from '@deepseek-ai/dsh-llm'
 import type { Trigger } from './definitions.ts'
 
