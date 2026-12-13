@@ -9,7 +9,7 @@ kind: "package-bundle"
 
 ## Summary
 
-在主智能体工作期间及回合结束前，独立审查任务。用 Markdown 定义职责；可执行的问题会携带证据引用和子会话地址返回主智能体。职责可以授予明确的 worker 工具，普通审查仍保持只读。使用 `/shadow` 查看状态、暂停、恢复、管理定义或主动检查。组合包还通过 DSH 原生 UI 槽位提供插件设置卡片和按会话显示的活动状态。源码构建目标为 DSH `0.2.3-alpha.4`；固定的 `v0.2.4` 发布版仍适用于 `0.2.2-rc.5`。每次审查都会增加模型调用成本和完成延迟。
+在主智能体工作期间及回合结束前，独立审查任务。用 Markdown 定义职责；可执行的问题会携带证据引用和子会话地址返回主智能体。职责可以授予明确的 worker 工具，普通审查仍保持只读。使用 `/shadow` 查看状态、暂停、恢复、管理定义或主动检查。组合包还通过 DSH 原生 UI 槽位提供插件设置卡片和按会话显示的活动状态。源码构建目标为 DSH `0.3.0-rc.1`；固定的 `v0.2.4` 发布版仍适用于 `0.2.2-rc.5`。每次审查都会增加模型调用成本和完成延迟。
 
 ## Table of Contents
 
@@ -25,7 +25,7 @@ kind: "package-bundle"
 <a id="use-this-package"></a>
 ## 使用此包
 
-源码构建使用 Node.js `^22.19.0 || >=24`、pnpm `11.7.0` 和精确版本 DSH `0.2.3-alpha.4`。固定的 `v0.2.4` 发布版仍兼容 DSH `0.2.2-rc.5`。Profile 必须提供原生 Agent Preset、`spawn` 提供者、文件系统服务和已配置的模型。标准 Web profile 提供所需服务；自定义 headless profile 必须显式组合这些能力。
+源码构建使用 Node.js `^22.19.0 || >=24`、pnpm `11.7.0` 和精确版本 DSH `0.3.0-rc.1`。固定的 `v0.2.4` 发布版仍兼容 DSH `0.2.2-rc.5`。Profile 必须提供原生 Agent Preset、`spawn` 提供者、文件系统服务和已配置的模型。标准 Web profile 提供所需服务；自定义 headless profile 必须显式组合这些能力。
 
 ### 安装远程发布版
 
@@ -39,7 +39,7 @@ dsh plugin --profile web add github:winterhuan/dsh-shadow-mind#v0.2.4
 
 ### 安装本地构建
 
-基于 DSH `0.2.3-alpha.4` 构建此源码。在本包目录执行以下命令。保持在同一 shell 中操作，以继续使用临时 `DSH_HOME`；此 profile 的会话和配置独立保存。
+基于 DSH `0.3.0-rc.1` 构建此源码。在本包目录执行以下命令。保持在同一 shell 中操作，以继续使用临时 `DSH_HOME`；此 profile 的会话和配置独立保存。
 
 ```sh
 pnpm install --frozen-lockfile

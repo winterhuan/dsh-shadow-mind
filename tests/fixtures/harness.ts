@@ -67,7 +67,7 @@ export async function harness(respond: Respond, config: Partial<ConfigInput> = {
   ctx.loader.builtins.group = Group
   await mountAgentLoopTestDependencies(ctx, { workingDirectory: true })
   await ctx.plugin(SubprocessLocal)
-  await ctx.plugin(AgentLoop, { agents: [] })
+  await ctx.plugin(AgentLoop)
   await ctx.plugin(Subagents)
   await ctx.plugin(Spawn, { providerName: 'spawn' })
   await ctx.plugin(AgentPresets, { default: 'standard' })
