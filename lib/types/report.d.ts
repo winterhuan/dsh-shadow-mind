@@ -1,5 +1,5 @@
 /** Structured result validation and durable attribution for review feedback. */
-import type { ObjectJsonSchema } from '@deepseek-ai/dsh-tools';
+import { type ToolDefinition } from '@deepseek-ai/dsh-tools';
 import type { MessageId } from '@deepseek-ai/dsh-llm';
 import type { SessionId } from '@deepseek-ai/dsh-session';
 /** A validated result; infrastructure failures never become silent reviews. */
@@ -28,11 +28,13 @@ declare module '@deepseek-ai/dsh-llm' {
     }
 }
 /**
- * Create the native structured-output schema for a bounded result.
+ * Build the child-scoped completion tool; accepted results conclude the turn.
  * @param maxChars - Maximum report content length.
- * @returns Object schema accepted by the DSH subagent service.
+ * @param refs - Parent event references supplied to the child.
+ * @param accept - Receives a validated result.
+ * @returns Native DSH tool that records completion in the child's history.
  */
-export declare function resultSchema(maxChars: number, mode?: 'review' | 'worker'): ObjectJsonSchema;
+export declare function reviewResultTool(maxChars: number, refs: readonly number[], accept: (result: ReviewResult | Error) => void): ToolDefinition;
 /**
  * Validate an activation result and every citation against its captured input.
  * @param value - Untrusted structured model output.

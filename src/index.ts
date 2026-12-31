@@ -17,7 +17,7 @@ import { defineTool } from '@deepseek-ai/dsh-tools'
 import { Config, resolveConfig, serializeConfig } from './config.ts'
 import { loadDefinitions, type Definition, type Trigger } from './definitions.ts'
 import { captureTrajectory, reviewPrompt, type Trajectory } from './trajectory.ts'
-import { parseResult, resultSchema, type Report } from './report.ts'
+import { reviewResultTool, type ReviewResult, type Report } from './report.ts'
 import { eventHistory, record, recentRuns, savedState, type SavedState, type RunStatus } from './records.ts'
 import { Slots } from './slots.ts'
 import { createRandom } from './random.ts'
@@ -87,6 +87,7 @@ export class ShadowMind extends TypertRemoteService {
   private readonly liveBatches = new Map<Agent, ReportBatcher>()
   private readonly workerPresets = new Map<string, () => Promise<void>>()
   private readonly pendingPolicies = new Map<SessionId, PendingPolicy>()
+  private readonly pendingReviews = new Map<SessionId, { readonly maxChars: number; readonly refs: readonly number[]; readonly accept: (result: ReviewResult | Error) => void; release?: () => void }>()
   private readonly pendingThinking = new Map<SessionId, PendingThinking>()
   private autoEnabled = true
   private stopped = false
@@ -114,6 +115,8 @@ export class ShadowMind extends TypertRemoteService {
       const pending = this.pendingPolicies.get(agent.id)
       if (pending?.mode === 'worker') pending.release = applyShadowPolicy(agent, pending.policy,
         report => this.acceptRunReport(agent.id, pending.policy.runId, report))
+      const review = this.pendingReviews.get(agent.id)
+      if (review !== undefined) review.release = agent.ctx.tools.register(reviewResultTool(review.maxChars, review.refs, review.accept))
       const thinking = this.pendingThinking.get(agent.id)
       if (thinking !== undefined) await this.selectThinkingLevel(agent, thinking, signal)
     })
@@ -586,6 +589,7 @@ export class ShadowMind extends TypertRemoteService {
     let status: RunStatus = 'failed'
     let detail: string | undefined
     let report: Report | undefined
+    let reviewResult: ReviewResult | Error | undefined
     let ownsId = false
     const childId = SessionId(randomUUID())
     let pendingPolicy: PendingPolicy | undefined
@@ -608,6 +612,9 @@ export class ShadowMind extends TypertRemoteService {
         pendingPolicy = { policy, mode, report: onReport }
         this.pendingPolicies.set(childId, pendingPolicy)
       }
+      if (mode === 'review') this.pendingReviews.set(childId, {
+        maxChars: config.maxReportChars, refs: trajectory.refs, accept: value => { reviewResult = value },
+      })
       this.pendingThinking.set(childId, {
         level: definition.thinkingLevel ?? config.defaultThinkingLevel,
         explicit: definition.thinkingLevel !== undefined,
@@ -616,7 +623,7 @@ export class ShadowMind extends TypertRemoteService {
       activation = await this.ctx.subagents.startActivation({ provider: 'spawn', label: `Shadow ${mode}: ${definition.name}`, delivery: 'caller', signal,
         childId,
         parent: agent, cwd, ...(mode === 'review' ? { agentPreset: 'shadow-mind-review' } : { agentPreset: await this.ensureWorkerPreset(agent) }),
-        maxDepth: 1, prompt: [{ type: 'text', text: reviewPrompt(definition, trajectory, mode) }], ...(mode === 'review' ? { outputSchema: resultSchema(config.maxReportChars, mode) } : {}),
+        maxDepth: 1, prompt: [{ type: 'text', text: reviewPrompt(definition, trajectory, mode) }],
         // Clear inherited effort; the child selects a supported Shadow level in agent/created.
         agentOptions: { ...(definition.route ?? config.defaultShadowModel ? parseRoute(definition.route ? `${definition.route.provider}/${definition.route.model}` : config.defaultShadowModel!) : {}),
           maxTokens: config.maxOutputTokens, reasoningEffort: undefined },
@@ -634,7 +641,9 @@ export class ShadowMind extends TypertRemoteService {
       if (mode === 'worker' && report !== undefined) status = 'report'
       else if (mode === 'worker') status = 'silent'
       else {
-        const parsed = parseResult(result.structured, trajectory.refs, config.maxReportChars, mode)
+        if (reviewResult instanceof Error) throw reviewResult
+        if (reviewResult === undefined) throw new Error('review returned no structured result')
+        const parsed = reviewResult
         status = parsed.status
         if (parsed.status === 'report') report = { ...parsed, mode, runId, shadowId: definition.id, shadowName: definition.name,
           childSessionId: id, capturedThroughSeq: trajectory.capturedThroughSeq }
@@ -645,6 +654,8 @@ export class ShadowMind extends TypertRemoteService {
     } finally {
       this.pendingPolicies.delete(childId)
       this.pendingThinking.delete(childId)
+      this.pendingReviews.get(childId)?.release?.()
+      this.pendingReviews.delete(childId)
       clearTimeout(timeout)
       signal.removeEventListener('abort', requestDispose)
       try { requestDispose(); await disposePromise } catch (error) { status = 'failed'; detail = `Child cleanup failed: ${message(error)}`.slice(0, 1000); report = undefined }

@@ -1,5 +1,5 @@
 /** Structured result validation and durable attribution for review feedback. */
-import type { ObjectJsonSchema } from '@deepseek-ai/dsh-tools'
+import { defineTool, type ToolDefinition } from '@deepseek-ai/dsh-tools'
 import type { MessageId } from '@deepseek-ai/dsh-llm'
 import type { SessionId } from '@deepseek-ai/dsh-session'
 
@@ -27,16 +27,37 @@ declare module '@deepseek-ai/dsh-llm' {
 }
 
 /**
- * Create the native structured-output schema for a bounded result.
+ * Build the child-scoped completion tool; accepted results conclude the turn.
  * @param maxChars - Maximum report content length.
- * @returns Object schema accepted by the DSH subagent service.
+ * @param refs - Parent event references supplied to the child.
+ * @param accept - Receives a validated result.
+ * @returns Native DSH tool that records completion in the child's history.
  */
-export function resultSchema(maxChars: number, mode: 'review' | 'worker' = 'review'): ObjectJsonSchema {
-  return { type: 'object', additionalProperties: false, properties: {
-    status: { type: 'string', enum: ['report', 'silent', 'not_relevant'] },
-    content: { type: 'string', description: `At most ${maxChars} characters. Empty for silent and not_relevant.` },
-    refs: { type: 'array', items: { type: 'integer' }, description: mode === 'review' ? 'At most 20 displayed seq values. Findings require at least one reference.' : 'At most 20 displayed seq values from the supplied trajectory.' },
-  }, required: ['status', 'content', 'refs'] }
+export function reviewResultTool(maxChars: number, refs: readonly number[], accept: (result: ReviewResult | Error) => void): ToolDefinition {
+  return defineTool({
+    name: 'structured_output',
+    description: 'Finish this review with an evidence-backed finding, or an empty silent or not_relevant result.',
+    parameters: {
+      status: { type: 'string', enum: ['report', 'silent', 'not_relevant'], required: true, description: 'Review outcome.' },
+      content: { type: 'string', required: true, description: 'Finding text; empty for silent and not_relevant.' },
+      refs: { type: 'array', items: { type: 'integer' }, required: true, description: 'Displayed parent event sequence values supporting the finding.' },
+    },
+    output: {
+      schema: { type: 'object', properties: { accepted: { type: 'boolean' } }, additionalProperties: false },
+      render: (_args, value) => [{ type: 'text', text: value.accepted ? 'Review recorded.' : 'Review rejected.' }],
+    },
+    async execute(args, execution) {
+      try {
+        accept(parseResult(args, refs, maxChars))
+        return { accepted: true }
+      } catch (error) {
+        accept(error instanceof Error ? error : new Error(String(error)))
+        return { accepted: false }
+      } finally {
+        execution.concludeTurn()
+      }
+    },
+  })
 }
 
 /**

@@ -24,6 +24,7 @@ export declare class ShadowMind extends TypertRemoteService {
     private readonly liveBatches;
     private readonly workerPresets;
     private readonly pendingPolicies;
+    private readonly pendingReviews;
     private readonly pendingThinking;
     private autoEnabled;
     private stopped;
